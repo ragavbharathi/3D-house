@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30 × 40 ft Modern Contemporary 3D House</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #111318;
+      color: #f5f2ec;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 22px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card {
+      pointer-events: auto;
+      background: rgba(20, 22, 27, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .title-card h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #faf7f2;
+    }
+    .title-card p {
+      font-size: 12px;
+      color: #cfc7ba;
+      margin-top: 3px;
+    }
+    .controls-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-group {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    button {
+      pointer-events: auto;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2dcd2;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    button.active {
+      background: #e6d7c3;
+      color: #1b1917;
+      font-weight: 600;
+    }
+    .btn-accent {
+      background: rgba(230, 215, 195, 0.16);
+      border-color: rgba(230, 215, 195, 0.35);
+      color: #f5ebd9;
+    }
+    .btn-accent:hover {
+      background: #e6d7c3;
+      color: #1b1917;
+    }
+    .bottom-bar {
+      display: flex;
+      justify-content: center;
+    }
+    .cam-dock {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 8px 10px;
+    }
+    .hint {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      text-align: center;
+      margin-top: 6px;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud">
+    <div class="top-bar">
+      <div class="card title-card">
+        <h1>30 × 40 ft Modern Contemporary Residence</h1>
+        <p>1200 Sq.Ft. • 2 Bedrooms • Living Hall • Modular Kitchen • 2 Baths • Utility • Porch & Garden</p>
+      </div>
+
+      <div class="card controls-right">
+        <div class="btn-group" title="Lighting Time of Day">
+          <button class="active" data-light="day">Daylight</button>
+          <button data-light="golden">Golden Hour</button>
+          <button data-light="evening">Evening</button>
+        </div>
+        <button id="btn-roof" class="btn-accent" title="Toggle Roof & Ceiling (R)">Cutaway: Roof On</button>
+        <button id="btn-obj" class="btn-accent" title="Export 3D Model as .OBJ">Export .OBJ</button>
+        <button id="btn-export" class="btn-accent" title="Download 3840×2160 PNG">Export 4K PNG</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div>
+        <div class="card cam-dock">
+          <button class="active" data-view="front">1. Front Elevation</button>
+          <button data-view="aerial">2. Top Aerial</button>
+          <button data-view="cutaway">3. Isometric Cutaway</button>
+          <button data-view="living">4. Living Hall</button>
+          <button data-view="bedroom">5. Bedroom</button>
+          <button data-view="kitchen">6. Kitchen</button>
+        </div>
+        <div class="hint">Drag to Orbit • Scroll to Zoom • Right-Drag to Pan • Keys 1–6: Views • R: Toggle Roof</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="file-warning" style="display:none; position:fixed; inset:0; z-index:99; background:rgba(17,19,24,0.92); align-items:center; justify-content:center; padding:24px; text-align:center;">
+    <div class="card" style="max-width:480px; padding:24px;">
+      <h2 style="font-size:18px; margin-bottom:10px; color:#faf7f2;">Open via Local Server</h2>
+      <p style="font-size:13px; line-height:1.6; color:#cfc7ba; margin-bottom:16px;">
+        Browsers block 3D ES modules when opened directly as a <code>file://</code> URL.<br><br>
+        Please open <strong style="color:#e6d7c3;">http://localhost:8123</strong> in your browser, or double-click <code>start_viewer.bat</code> in the project folder.
+      </p>
+      <a href="http://localhost:8123" style="display:inline-block; background:#e6d7c3; color:#1b1917; padding:9px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:13px;">Open http://localhost:8123</a>
+    </div>
+  </div>
+  <script>
+    if (window.location.protocol === "file:") {
+      document.getElementById("file-warning").style.display = "flex";
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
